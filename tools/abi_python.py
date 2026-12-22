@@ -137,11 +137,12 @@ def ctypes_type(spelling: str, names: Names) -> str:
         # char* stays POINTER(c_char), not c_char_p: ABI text is a view with a
         # size and is never terminated, so the hand-written layer reads it
         # with ctypes.string_at(data, size).
-        result = ctypes_value_type(parsed.base, names)
         depth: int = parsed.pointer_depth
         if parsed.base == "void":
             result = "ctypes.c_void_p"
             depth -= 1
+        else:
+            result = ctypes_value_type(parsed.base, names)
         for unused_level in range(depth):
             result = "ctypes.POINTER(" + result + ")"
     if parsed.array_length > 0:
